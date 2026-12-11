@@ -4,7 +4,7 @@
 // inside. A folder's name is typed in place. With more than six bots, the rest are a search away (All bots). What is
 // open or closed and the favourites are kept per computer.
 import { useEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
-import { LIBRARY_FOLDER_NAME_MAX, type Bot } from '@appubot/protocol';
+import { ANY_BOT, LIBRARY_FOLDER_NAME_MAX, type Bot } from '@appubot/protocol';
 import { ChevronDown, ChevronRight, Clock, Folder, FolderOpen, FolderPlus, Inbox, Library, MoreHorizontal, Pencil, Plus, Search, Star, Trash2, Users, Waypoints } from '../../components/ui/icons';
 import { BotAvatar, Icon, Input, MENU_ITEM, Menu, Popover, ROW_HOVER, ROW_PRESS, cn, type MenuItems } from '../../components/ui';
 import { remember } from '../../lib/remembered';
@@ -93,7 +93,7 @@ export function LibrarySide({ place, onPlace, places, query, onQuery, searchLabe
   const dragBot = dragging ? (dragging.kind === 'folder' ? dragging.folder.botId : botOfFiles(dragging.files)) : null;
   const dragBranch = dragging?.kind === 'folder' ? subtreeOf(folders, dragging.folder.id) : null;
   /** while dragging, rows it can't go to fade */
-  const faded = (botId: string | null) => !!dragging && (botId === null || botId !== dragBot);
+  const faded = (botId: string | null) => !!dragging && (botId === null || (dragBot !== ANY_BOT && botId !== dragBot));
   const fav = (id: string) => setSide({ favs: side.favs.includes(id) ? side.favs.filter((k) => k !== id) : [...side.favs, id] });
   const current = placeKey(place);
   const mayAdd = ops ? canNest(folders, ops.byId, null) : false;

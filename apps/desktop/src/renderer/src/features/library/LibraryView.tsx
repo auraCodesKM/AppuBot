@@ -5,7 +5,7 @@
 // it from the header's filter menu, and more come as the page scrolls. Select (or Mod, Shift or a drag across empty
 // space) picks files the computer keeps; a bar at the bottom downloads, moves or deletes them.
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
-import type { Bot, LibraryItem, LibraryType, MethodParams } from '@appubot/protocol';
+import { ANY_BOT, type Bot, type LibraryItem, type LibraryType, type MethodParams } from '@appubot/protocol';
 import { AlertTriangle, ChevronRight, Folder, FolderPlus, LayoutGrid, LayoutList, LayoutMasonry, Library, RefreshCw, Search, SlidersHorizontal, Waypoints } from '../../components/ui/icons';
 import { BotAvatar, Button, Dialog, EmptyState, Icon, Menu, Spinner, Tooltip, cn, isDialogOpen, type MenuItem } from '../../components/ui';
 import { SEGMENT, SegmentChip } from '../../components/ui/Tabs';
@@ -215,7 +215,7 @@ export function LibraryView() {
   }), [sel, order, busy]);
   const endSelect = () => { setSel(NO_SELECTION); setBar({ face: 'normal' }); };
   /** the bar's Move: picked files go, and select mode ends */
-  const move = moves?.map((m) => ({ ...m, onSelect: () => { m.onSelect(); endSelect(); } })) ?? null;
+  const move = moves?.map((m) => ({ ...m, onSelect: () => { m.onSelect(); endSelect(); }, ...(m.items ? { items: m.items.map((x) => ({ ...x, onSelect: () => { x.onSelect(); endSelect(); } })) } : {}) })) ?? null;
 
   /** files gone from the computer: off the page and out of the type and place counts */
   const forget = (keys: Set<string>) => {
@@ -331,10 +331,10 @@ export function LibraryView() {
   });
   const dragging = drag.ops.dragging;
   const dragBot = dragging?.kind === 'files' ? botOfFiles(dragging.files) : null;
-  /** while files of one bot are dragged: the tile that makes a folder with them, where this place can hold one */
-  const ghost = dragBot && folders.list && f.place.kind !== 'recent' && f.place.kind !== 'unsorted' && f.place.kind !== 'workflow' && (f.place.kind === 'all' || f.place.botId === dragBot)
-    ? { botId: dragBot, parentId: f.place.kind === 'folder' ? f.place.folderId : null }
-    : null;
+  /** while files of one bot (or a workflow's outputs) are dragged: the tile that makes a folder with them, where this place can hold one */
+  const ghostBot = !dragBot || f.place.kind === 'recent' || f.place.kind === 'unsorted' || f.place.kind === 'workflow' ? null
+    : f.place.kind === 'all' ? (dragBot === ANY_BOT ? null : dragBot) : dragBot === ANY_BOT || f.place.botId === dragBot ? f.place.botId : null;
+  const ghost = ghostBot && folders.list ? { botId: ghostBot, parentId: f.place.kind === 'folder' ? f.place.folderId : null } : null;
   /** the page as a place to drop on, once a drag has opened it */
   const pageDrop = sprung && dragging ? (f.place.kind === 'folder' ? { kind: 'folder', folderId: f.place.folderId } : f.place.kind === 'bot' ? { kind: 'bot', botId: f.place.botId } : null) : null;
 
